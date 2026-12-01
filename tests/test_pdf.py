@@ -927,6 +927,11 @@ def test_pdf_tags_table_headers():
     ('<form><label for=input>\nLabel\n</label><input id=input>', ['/TU (Label)']),
     ('<form><label>\nLabel\n<input name=name id=input>', ['/TU (Label)']),
     ('<form><label><input name=name> Label </label>', ['/TU (Label)']),
+    ('<button>Go</button>', ['/Btn', '/Ff 65536']),
+    ('<form action="/a"><input type="submit" value="Go"></form>',
+     ['/Btn', '/V (Go)', '/SubmitForm', '/Flags 12']),
+    ('<form action="/a" method="post"><input type="submit" value="Go"></form>',
+     ['/Btn', '/V (Go)', '/SubmitForm', '/Flags 4']),
 ])
 def test_pdf_forms(html, fields):
     pdf = FakeHTML(string=html).write_pdf(pdf_forms=True, uncompressed_pdf=True)
