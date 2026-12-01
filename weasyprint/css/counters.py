@@ -245,11 +245,14 @@ class CounterStyle(dict):
                 parts = []
                 if len(counter['additive_symbols']) < 1:
                     return self.render_value(counter_value, 'decimal')
+                value = counter_value
                 for weight, symbol_string in counter['additive_symbols']:
-                    repetitions = counter_value // weight
+                    if weight == 0:
+                        continue
+                    repetitions = value // weight
                     parts.extend([symbol(symbol_string)] * repetitions)
-                    counter_value -= weight * repetitions
-                    if counter_value == 0:
+                    value -= weight * repetitions
+                    if value == 0:
                         initial = ''.join(parts)
                         break
             if initial is None:

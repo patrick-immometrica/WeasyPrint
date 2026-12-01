@@ -492,6 +492,33 @@ def test_counter_symbols(arguments, values):
 
 
 @assert_no_logs
+def test_counter_additive_fallback():
+    page, = render_pages('''
+      <style>
+        @counter-style a {
+          system: additive;
+          additive-symbols: 2 x, 0 z;
+        }
+        ol { list-style-type: a }
+      </style>
+      <ol>
+        <li>abc</li>
+        <li>abc</li>
+        <li>abc</li>
+        <li>abc</li>
+      </ol>
+    ''')
+    html, = page.children
+    body, = html.children
+    ol, = body.children
+    li_1, li_2, li_3, li_4 = ol.children
+    assert li_1.children[0].children[0].children[0].text == '1. '
+    assert li_2.children[0].children[0].children[0].text == 'x. '
+    assert li_3.children[0].children[0].children[0].text == '3. '
+    assert li_4.children[0].children[0].children[0].text == 'xx. '
+
+
+@assert_no_logs
 @pytest.mark.parametrize(('style_type', 'values'), [
     ('decimal', ('1. ', '2. ', '3. ', '4. ')),
     ('"/"', ('/', '/', '/', '/')),
