@@ -141,12 +141,15 @@ def layout_document(html, root_box, context, max_loops=8):
                     context.string_set[string_name][i+1].append(text)
 
     # Add margin boxes
+    fixed_pages = [(i, page) for i, page in enumerate(pages) if page.fixed_boxes]
     for i, page in enumerate(pages):
         root_children = []
         root, footnote_area, note_area = page.children
-        root_children.extend(layout_fixed_boxes(context, pages[:i], page))
+        before = [fixed_page for j, fixed_page in fixed_pages if j < i]
+        after = [fixed_page for j, fixed_page in fixed_pages if j > i]
+        root_children.extend(layout_fixed_boxes(context, before, page))
         root_children.extend(root.children)
-        root_children.extend(layout_fixed_boxes(context, pages[i + 1:], page))
+        root_children.extend(layout_fixed_boxes(context, after, page))
         root.children = root_children
         context.current_page = i + 1  # page_number starts at 1
 
