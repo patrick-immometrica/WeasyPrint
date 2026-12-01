@@ -362,17 +362,17 @@ def _update_page_counters(style, context, page, counter_values, counter_scopes, 
     page_data = page_maker[index]
 
     # Evaluate and cache page values only once.
-    cached_anchors, cached_counters = [], []
+    cached_anchors, cached_counters = set(), set()
     for previous_page_data in page_maker[:index]:
-        cached_anchors.extend(previous_page_data.anchors)
-        cached_counters.extend(previous_page_data.counters)
+        cached_anchors.update(previous_page_data.anchors)
+        cached_counters.update(previous_page_data.counters)
 
     for child in page.descendants(placeholders=True):
         # Cache target's page counters.
         anchor = child.style['anchor']
         if anchor and anchor not in cached_anchors:
             page_data.anchors.append(anchor)
-            cached_anchors.append(anchor)
+            cached_anchors.add(anchor)
             target_collector.cache_target_page_counters(
                 anchor, counter_values, index, page_maker)
 
@@ -392,7 +392,7 @@ def _update_page_counters(style, context, page, counter_values, counter_scopes, 
             refresh_missing_counters = counter not in cached_counters
             if refresh_missing_counters:
                 page_data.counters.append(counter)
-                cached_counters.append(counter)
+                cached_counters.add(counter)
                 counter.page_maker_index = index
 
             # Step 1: page based back-references
